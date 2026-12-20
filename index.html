@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<!-- © 2026 Ignacio Dehoy Muñoz · Todos los derechos reservados. Mútán · Vinos. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#5B1F2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mútán Vinos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mútán · Vinos</title>
+<script>
+/*! © 2026 Ignacio Dehoy Muñoz · Todos los derechos reservados. */
+window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0l2sj0flCt6QTWw-JRIWAtlby7fnVEQduIgZrAFklqVT2VfC/exec';
+(function(){
+  function call(f, a){
+    return fetch(MUTAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f: f, a: a }), redirect: 'follow' })
+      .then(function(r){ if (!r.ok) throw new Error('Sin conexión con el servidor (' + r.status + ')'); return r.json(); })
+      .then(function(o){ if (!o.ok) throw new Error(o.e || 'Error'); return o.r; });
+  }
+  function runner(ok, ko){
+    var o = { withSuccessHandler: function(f){ return runner(f, ko); }, withFailureHandler: function(f){ return runner(ok, f); } };
+    ['api', 'login', 'logout'].forEach(function(n){ o[n] = function(){ call(n, [].slice.call(arguments)).then(function(r){ ok && ok(r); }, function(e){ ko ? ko(e) : console.error(e); }); }; });
+    return o;
+  }
+  window.google = { script: { run: runner(null, null) } };
+  if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--vino:#5B1F2A;--vino2:#7d2c3b;--bg:#f6f2ee;--card:#fff;--txt:#231a1b;--mut:#7a6d6e;--ok:#2f6b3a;--warn:#a35b00;--line:#e6dcd6}
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);-webkit-text-size-adjust:100%}
+  .pinT{background:#ffffff1f;color:#fff;font-size:26px;font-weight:600;padding:16px 0;border-radius:16px;border:0}
+  .pinT:active{background:#ffffff44}
+  .pinP{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+  .pinP.on{background:#fff}
+  body.sala .solo-admin{display:none !important}
+  header{background:var(--vino);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+  header select{background:var(--vino2);color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 8px;font-size:14px}
+  main{max-width:640px;margin:0 auto;padding:14px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px}
+  .row{display:flex;gap:8px}
+  input[type=text],input[type=search]{width:100%;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+  input:focus{border-color:var(--vino)}
+  #anada{max-width:96px;text-align:center}
+  button{font-size:16px;border-radius:10px;border:0;padding:12px 14px;cursor:pointer;font-weight:600}
+  .btn-foto{background:#efe6e2;color:var(--vino);white-space:nowrap}
+  .btn-ok{background:var(--ok);color:#fff;flex:1}
+  .btn-no{background:#efe6e2;color:var(--txt)}
+  .res{list-style:none;margin:10px 0 0;padding:0}
+  .res li{padding:11px 10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
+  .res li:active,.res li:hover{background:#faf6f3}
+  .res .n{font-size:15px}
+  .res .m{font-size:12px;color:var(--mut);margin-top:2px}
+  .chip{font-size:11px;padding:3px 7px;border-radius:20px;white-space:nowrap;color:#fff}
+  .Blanco{background:#b8962e}.Tinto{background:#7d2c3b}.Rosado{background:#c9677b}.Espumoso{background:#4f7a8a}.Porcopas{background:#5d5d5d}
+  .vacio{color:var(--mut);font-size:14px;padding:10px 2px}
+  /* Confirmación */
+  #modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:10}
+  #modal.on{display:flex}
+  .sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto}
+  .bot{display:flex;gap:14px;align-items:flex-start}
+  .foto{width:96px;min-width:96px;height:150px;border-radius:10px;background:#f1ebe7;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .foto img{width:100%;height:100%;object-fit:cover}
+  .bot h2{font-size:19px;margin:0 0 4px;line-height:1.25}
+  .anada{font-size:28px;font-weight:700;color:var(--vino);margin:2px 0 6px}
+  .dato{font-size:13px;color:var(--mut);margin:3px 0}
+  .aviso{background:#fff4e0;color:var(--warn);border-radius:10px;padding:10px;font-size:14px;margin-top:12px;display:none}
+  .cant{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0}
+  .cant button{width:48px;height:48px;font-size:24px;background:#efe6e2;color:var(--vino);padding:0}
+  .cant span{font-size:30px;font-weight:700;min-width:40px;text-align:center}
+  .acciones{display:flex;gap:10px}
+  /* Últimas */
+  .ult{font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);gap:8px}
+  .ult small{color:var(--mut)}
+  .ult button{font-size:12px;padding:6px 10px;background:#f3e3e3;color:#8a1f1f}
+  .lf{border-top:1px solid var(--line);padding:10px 0}
+  .lf .t{font-size:13px;color:var(--mut);margin-bottom:6px;font-style:italic}
+  .lf .c{display:flex;gap:6px;align-items:center}
+  .lf select{flex:1;min-width:0;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .lf select.dudoso{border-color:var(--warn);background:#fff8ec}
+  .lf input{width:52px;font-size:15px;padding:9px;text-align:center;border:1px solid var(--line);border-radius:8px}
+  .lf button{background:#f3e3e3;color:#8a1f1f;padding:8px 10px;font-size:14px}
+  .sel{flex:1;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .FueradecartaChip{background:#a35b00}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .tab{flex:1;background:none;border-radius:10px 10px 0 0;padding:10px 6px;font-size:14px;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+  .tab.on{color:var(--vino);border-bottom-color:var(--vino);background:#faf6f3}
+  #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:20;max-width:90%;text-align:center}
+  #toast.err{background:#8a1f1f}
+  .cargando{opacity:.55;pointer-events:none}
+  .nav{display:flex;background:var(--vino);padding:0 10px;gap:4px;position:sticky;top:54px;z-index:4}
+  .nav button{flex:1;background:none;color:#ffffffaa;border-radius:0;border-bottom:3px solid transparent;padding:10px 6px;font-size:15px}
+  .nav button.on{color:#fff;border-bottom-color:#fff}
+  .stk{display:flex;gap:6px;font-size:12px;white-space:nowrap}
+  .stk b{display:inline-block;min-width:44px;text-align:center;padding:4px 6px;border-radius:8px;background:#f3ece8}
+  .stk b.t{background:var(--vino);color:#fff}
+  .stk b.cero{color:#b3a6a6}
+  .ub{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .ub button{padding:8px 9px;font-size:13px;border-radius:0;background:#fff;color:var(--mut)}
+  .ub button.on{background:var(--vino);color:#fff}
+  .ub.falta{border-color:var(--warn);box-shadow:0 0 0 2px #a35b0033}
+  .ent{border-top:1px solid var(--line);padding:10px 0}
+  .ent .t{font-size:13px;color:var(--mut);margin-bottom:6px;font-style:italic}
+  .ent .c{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .ent select{flex:1 1 calc(100% - 50px);min-width:0;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .ent select.dudoso{border-color:var(--warn);background:#fff8ec}
+  .ent input{width:58px;font-size:15px;padding:9px;text-align:center;border:1px solid var(--line);border-radius:8px}
+  .ent .mini{background:#efe6e2;color:var(--vino);padding:8px 9px;font-size:13px}
+  .ent .del{background:#f3e3e3;color:#8a1f1f;padding:8px 10px;font-size:14px}
+  .sugBox{position:relative;margin:4px 0 8px}
+  .sugBox input{font-size:16px;padding:12px}
+  .sugList{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 6px 18px #0001}
+  .sugList li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+  .sugList li:first-child{border-top:0}
+  .sugList li:active{background:#f6efec}
+  .sugList .n{font-weight:600;font-size:15px}
+  .sugList .m{font-size:12px;color:var(--mut)}
+  .sugList mark{background:#f3dfa8;border-radius:3px;padding:0 1px}
+  .filtros{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .filtros button{font-size:13px;padding:7px 11px;border-radius:20px;background:#efe6e2;color:var(--txt)}
+  .filtros button.on{background:var(--vino);color:#fff}
+  .chat{display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+  .msg.yo{align-self:flex-end;background:var(--vino);color:#fff;border-bottom-right-radius:4px}
+  .msg.sum{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg img{max-width:140px;border-radius:8px;display:block;margin-bottom:6px}
+  .vcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:#faf6f3;white-space:normal}
+  .vcard .n{font-weight:600;font-size:14px}
+  .vcard .m{font-size:12px;color:var(--mut);margin:2px 0 6px}
+  .sug{display:flex;gap:6px;flex-wrap:wrap}
+  .sug button{font-size:13px;padding:7px 11px;border-radius:20px;background:#efe6e2;color:var(--txt);font-weight:500}
+  .pens{color:var(--mut);font-style:italic}
+  .tipoL{margin-top:6px;border-top:1px solid var(--line)}
+  .tipoF{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-style:normal}
+  .tipoF .n{font-size:14px;font-weight:600;min-width:0}
+  .tipoF small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  .tipoF .stk b{min-width:34px}
+  .vacc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;width:100%}
+  .vacc .vbtn:only-child{grid-column:1 / -1}
+  .vbtn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;box-sizing:border-box;border-radius:10px;padding:11px 8px;font-size:14px;line-height:1.2;font-weight:600;font-style:normal;text-align:center;background:#fff;color:var(--vino);border:1.5px solid var(--vino);overflow:hidden}
+  .vbtn{white-space:nowrap;text-overflow:ellipsis}
+  .vbtn.vender{background:var(--ok);border-color:var(--ok);color:#fff}
+  #fotoGrande{position:fixed;inset:0;background:#000b;z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  #fotoGrande .fgIn{background:#fff;border-radius:16px;padding:14px;max-width:420px;width:100%}
+  #fotoGrande .fgCab{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;font-size:15px}
+  #fotoGrande .fgX{cursor:pointer;background:#efe6e2;border-radius:8px;padding:4px 10px}
+  #fotoGrande img{width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#faf6f3}
+  button.vcard{display:block;width:100%;text-align:left;font-weight:400;font-size:inherit;color:var(--txt);cursor:pointer}
+  button.vcard:active{background:#f1e7e2}
+  .vcard .ver{float:right;font-size:12px;color:var(--vino);font-weight:600}
+  .pitch{background:#fff;border-left:4px solid var(--vino);border-radius:8px;padding:9px 11px;font-size:15px;font-style:italic;margin-bottom:8px;white-space:normal}
+  .pitch small{display:block;font-style:normal;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .ficha{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;line-height:1.45;white-space:pre-wrap}
+  #vPanel [hidden]{display:none !important}
+  #vPanel .ppTabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+  #vPanel .ppTabs button{border:0;background:#e9dfda;color:var(--txt);border-radius:20px;padding:9px 14px;font-size:14px;white-space:nowrap;font-weight:500}
+  #vPanel .ppTabs button.on{background:var(--vino);color:#fff;font-weight:600}
+  #vPanel .ppBadge{background:#8a1f1f;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:4px}
+  #vPanel .ppBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  #vPanel .ppBox h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #vPanel h2{margin:0;font-size:17px}
+  #vPanel .ppSub{font-size:12px;color:var(--mut);margin-top:2px}
+  #vPanel .ppFil{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #vPanel .ppChip{border:0;background:#efe6e2;border-radius:20px;padding:7px 12px;font-size:13px;color:var(--txt);font-weight:500}
+  #vPanel .ppChip.on{background:var(--vino);color:#fff}
+  #vPanel select,#vPanel input[type=text],#vPanel input[type=email],#vPanel input[type=tel],#vPanel input[type=number],#vPanel input[type=search]{font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--txt);min-width:0;width:auto}
+  #vPanel .ppKpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+  @media(min-width:620px){#vPanel .ppKpis{grid-template-columns:repeat(4,1fr)}}
+  #vPanel .ppKpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  #vPanel .ppKpi .l{font-size:12px;color:var(--mut)}
+  #vPanel .ppKpi .v{font-size:24px;font-weight:700;color:var(--vino);margin-top:4px}
+  #vPanel .ppKpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+  #vPanel .ppAl{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+  #vPanel .ppAl.roja{background:#fbeaea;color:#8a1f1f}
+  #vPanel .ppAl.nar{background:#fff4e0;color:var(--warn)}
+  #vPanel .ppAl b{display:block;margin-bottom:2px}
+  #vPanel .ppAl small{color:var(--txt);opacity:.85}
+  #vPanel .ppAl .ir{margin-left:auto;border:0;background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;color:inherit;white-space:nowrap}
+  #vPanel .ppBars .f{display:grid;grid-template-columns:140px 1fr 70px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+  #vPanel .ppBars .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #vPanel .ppBars .t{height:14px;border-radius:7px;background:#efe6e2;overflow:hidden}
+  #vPanel .ppBars .t i{display:block;height:100%;background:var(--vino);border-radius:7px}
+  #vPanel .ppBars .x{text-align:right;color:var(--mut)}
+  #vPanel .ppDos{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:620px){#vPanel .ppDos{grid-template-columns:1fr 1fr}}
+  #vPanel .ppLin{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+  #vPanel .ppLin.off .info,#vPanel .ppLin.off .ppCant{opacity:.45}
+  #vPanel .ppLin input[type=checkbox]{width:20px;height:20px;accent-color:var(--vino);margin-top:2px}
+  #vPanel .v{font-weight:600;font-size:14px}
+  #vPanel .m{font-size:12px;color:var(--mut)}
+  #vPanel .m b{color:var(--warn)} #vPanel .m b.z{color:#8a1f1f}
+  #vPanel .ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+  #vPanel .ppCant{display:flex;align-items:center;gap:4px;margin:0}
+  #vPanel .ppCant button{border:0;background:#efe6e2;color:var(--vino);font-weight:700;border-radius:8px;width:34px;height:34px;font-size:18px;padding:0}
+  #vPanel .ppCant .n{min-width:30px;text-align:center;font-weight:700;font-size:17px}
+  #vPanel .ppCant .caja{width:auto;padding:0 8px;font-size:12px}
+  #vPanel .mover{font-size:12px;padding:7px 8px;border-radius:8px;max-width:190px}
+  #vPanel .dest{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 2px;font-size:13px}
+  #vPanel .dest select{flex:1 1 220px}
+  #vPanel .nuevo{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  #vPanel .nuevo input{flex:1 1 160px}
+  #vPanel .ppBtn{border:0;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;background:var(--vino);color:#fff}
+  #vPanel .ppBtn.sec{background:#efe6e2;color:var(--vino)}
+  #vPanel .ppBtn.pel{background:#f3e3e3;color:#8a1f1f}
+  #vPanel .acc{display:flex;gap:8px;margin-top:12px}
+  #vPanel .enviar{flex:1;border:0;border-radius:12px;padding:13px 8px;font-size:15px;font-weight:700;color:#fff;background:var(--vino)}
+  #vPanel .enviar.wa{background:#1f9d55}
+  #vPanel .verm{background:none;border:0;color:var(--vino);font-size:13px;font-weight:600;padding:8px 0 0}
+  #vPanel pre{white-space:pre-wrap;background:#faf6f3;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;font-family:inherit;margin:8px 0 0}
+  #vPanel .cto{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  #vPanel .cto .val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #vPanel .cto .q2{font-size:12px;color:var(--mut)}
+  #vPanel .hi{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+  #vPanel .hi:first-of-type{border-top:0}
+  #vPanel .hi .t1{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+  #vPanel .hi ul{margin:4px 0 6px;padding-left:18px;color:var(--mut)}
+  #vPanel .vac{color:var(--mut);font-size:14px;padding:6px 0}
+  #vPanel .ppKpi[data-k]{cursor:pointer;transition:transform .1s}
+  #vPanel .ppKpi[data-k]:active{transform:scale(.97);background:#faf6f3}
+  #ppHoja .ppDet{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  #ppHoja .ppDet b{white-space:nowrap}
+  #ppHoja .ppDet .v{font-weight:600} #ppHoja .ppDet .m{font-size:12px;color:var(--mut)}
+  #ppHoja .m{font-size:12px;color:var(--mut)}
+  #ppHoja .ppDetG summary{list-style:none;cursor:pointer} #ppHoja .ppDetG summary::-webkit-details-marker{display:none}
+  #ppHoja .ppSecs{display:flex;gap:6px;flex-wrap:wrap}
+  #ppHoja .ppChip{border:0;background:#efe6e2;border-radius:20px;padding:6px 10px;font-size:12px;color:var(--txt)}
+  #ppHoja .ppChip.on{background:var(--vino);color:#fff}
+  #ppHoja .ppSub{font-size:13px;color:var(--mut)} #ppHoja .vac{color:var(--mut);padding:8px 0}
+  #ppModal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:40}
+  #ppModal.on{display:flex}
+  #ppHoja{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:18px;max-height:88vh;overflow:auto}
+  @media(min-width:620px){#ppModal{align-items:center}#ppHoja{border-radius:18px}}
+  #ppHoja h2{margin:0;font-size:17px}
+  #ppHoja label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+  #ppHoja input,#ppHoja select{width:100%;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:9px}
+  #ppHoja .ppRes{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto}
+  #ppHoja .ppRes li{padding:9px 10px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+  #ppHoja .ppRes li:first-child{border-top:0}
+  #ppHoja .ppCant{display:flex;align-items:center;gap:6px;margin:0}
+  #ppHoja .ppCant button{border:0;background:#efe6e2;color:var(--vino);font-weight:700;border-radius:8px;min-width:38px;height:38px;font-size:16px}
+  #ppHoja .ppCant .n{min-width:34px;text-align:center;font-weight:700;font-size:18px}
+  #ppHoja .acc{display:flex;gap:8px;margin-top:16px}
+  #ppHoja .ppBtn{flex:1;border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:600;background:var(--vino);color:#fff}
+  #ppHoja .ppBtn.sec{background:#efe6e2;color:var(--vino)}
+  .rcAdd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rcAdd button{padding:12px 8px}
+  .rcBot{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:8px;background:#faf6f3}
+  .rcBot img{width:64px;height:86px;object-fit:cover;border-radius:8px}
+  .rcLin{border-top:1px solid var(--line);padding:10px 0}
+  .rcLin .t{font-size:12px;color:var(--mut);font-style:italic;margin-bottom:4px}
+  .rcLin .c{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .rcLin select{flex:1 1 calc(100% - 50px);min-width:0;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .rcLin select.dudoso{border-color:var(--warn);background:#fff8ec}
+  .rcLin input[type=number]{width:62px;font-size:16px;padding:8px;text-align:center;border:1px solid var(--line);border-radius:8px}
+  .rcLin .mini{background:#efe6e2;color:var(--vino);padding:8px 9px;font-size:13px}
+  .rcLin .del{background:#f3e3e3;color:#8a1f1f;padding:8px 10px;font-size:14px}
+  .rcLin .teo{font-size:12px;color:var(--mut)}
+  .rcSec{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:14px 0 4px;font-weight:600}
+  .rcRow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .rcRow .n{font-weight:600;min-width:0} .rcRow .n small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  .rcCel{text-align:center;min-width:74px;font-size:12px;color:var(--mut)}
+  .rcCel b{display:block;font-size:16px;color:var(--txt)}
+  .rcDif{display:inline-block;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700;margin-top:2px}
+  .rcDif.ok{background:#eaf4ec;color:var(--ok)} .rcDif.men{background:#fbeaea;color:#8a1f1f} .rcDif.mas{background:#fff4e0;color:var(--warn)}
+  .rcChk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;text-transform:none;letter-spacing:0;color:var(--txt);font-weight:400}
+  .rcChk input{flex:none;width:18px;height:18px;margin-top:1px;accent-color:var(--vino)}
+  .rcTot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+  .rcTot div{background:#faf6f3;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
+  .rcTot b{display:block;font-size:18px;color:var(--vino)}
+  .heLote{border-top:1px solid var(--line);padding:9px 0}
+  .heCab{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+  .heCab .t{font-size:14px;font-weight:600;min-width:0}
+  .heCab small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  .heLote button.des{font-size:12px;padding:6px 10px;background:#f3e3e3;color:#8a1f1f;flex:none}
+  .heLin{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:6px 0 6px 12px;border-left:3px solid var(--line);margin-top:6px}
+  .heLin .x{background:none;color:#8a1f1f;font-size:15px;padding:4px 8px}
+  .heUb{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:#efe6e2;color:var(--vino);margin-left:4px}
+  .heMot{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+  .heChips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .heChips button{font-size:12px;padding:6px 10px;background:#efe6e2;color:var(--txt)}
+  #vPanel .eqKpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  #vPanel .eqKpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12px;color:var(--mut)}
+  #vPanel .eqKpis b{display:block;font-size:19px;color:var(--vino);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #vPanel .eqPer{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  #vPanel .eqPer:first-child{border-top:0}
+  #vPanel .eqPos{width:30px;height:30px;border-radius:50%;background:#efe6e2;display:grid;place-items:center;font-weight:700;font-size:14px}
+  #vPanel .eqPos.p1{background:#f3d9a4} #vPanel .eqPos.p2{background:#e3e3e3} #vPanel .eqPos.p3{background:#ecc9a8}
+  #vPanel .eqNm{font-weight:600;font-size:15px;min-width:0} #vPanel .eqNm small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  #vPanel .eqBar{height:7px;background:#f1e8e4;border-radius:9px;margin-top:6px;overflow:hidden} #vPanel .eqBar i{display:block;height:100%;background:var(--vino);border-radius:9px}
+  #vPanel .eqEur{text-align:right;font-weight:700;font-size:16px} #vPanel .eqEur small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  #vPanel .eqDet{grid-column:1/-1;background:#faf6f3;border-radius:12px;padding:10px;font-size:13px}
+  #vPanel .eqDet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-bottom:8px} #vPanel .eqDet .g b{display:block;font-size:15px;color:var(--vino)}
+  #vPanel .eqDet ol{margin:4px 0 0;padding-left:18px} #vPanel .eqDet li{margin:3px 0}
+  #vPanel .eqRow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:6px 0}
+  #vPanel .eqNum{width:80px;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:right}
+  #vPanel .eqRes{background:#faf6f3;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.5} #vPanel .eqRes b{color:var(--vino)}
+  #vPanel .mgT{width:100%;border-collapse:collapse;font-size:13px}
+  #vPanel .mgT td,#vPanel .mgT th{padding:8px 3px;border-top:1px solid var(--line);text-align:right;vertical-align:middle}
+  #vPanel .mgT th{color:var(--mut);font-weight:500;font-size:11px} #vPanel .mgT td:first-child,#vPanel .mgT th:first-child{text-align:left}
+  #vPanel .mgT small{display:block;color:var(--mut);font-size:11px}
+  #vPanel .mgT .mgC{width:58px!important;min-width:0!important;font-size:14px!important;padding:6px!important;border:1px solid var(--line);border-radius:8px;text-align:right}
+  #vPanel .mgT td:first-child{min-width:110px}
+  #vPanel .mgC.falta{border-color:#b7791f;background:#fff8ec}
+  .copaBan{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#5B1F2A,#8b3a4a);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .copaBan small{display:block;opacity:.8;font-size:12px} .copaBan b{font-size:16px} .copaBan button{background:#fff;color:var(--vino);border:0;border-radius:20px;padding:8px 12px;font-weight:600;font-size:13px;flex:none}
+  .meLbl{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:12px 0 6px}
+  .meChips{display:flex;flex-wrap:wrap;gap:6px} .meChips button{background:#efe6e2;color:var(--txt);padding:8px 12px;font-size:14px;border-radius:20px}
+  .meChips button.on{background:var(--vino);color:#fff}
+  .meRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .meCant{display:flex;align-items:center;gap:8px} .meCant b{font-size:20px;min-width:28px;text-align:center} .meCant button{width:40px;height:40px;padding:0;font-size:20px;background:#efe6e2;color:var(--txt)}
+  .meSelV{background:#faf6f3;border-radius:12px;padding:10px;font-size:14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .abB{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+  .abB .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px} .abB .t small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+  .abC{display:flex;gap:4px;margin:8px 0} .abC i{flex:1;height:20px;border-radius:5px;background:#efe6e2} .abC i.f{background:var(--vino)}
+  .abD{font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap;height:fit-content} .abD.ok{background:#eaf4ec;color:var(--ok)} .abD.w{background:#fff4e0;color:#b7791f} .abD.b{background:#fbeaea;color:#8a1f1f}
+  .abA{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap} .abA button{font-size:12px;padding:6px 10px;background:#efe6e2;color:var(--txt)} .abA .tirar{background:#f3e3e3;color:#8a1f1f}
+  .entC{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+  .entC input.coste{width:76px;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right}
+  .entC .cinfo{flex:1 1 100%;font-size:12px}
+  .noti{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  .noti .i{font-size:20px;text-align:center} .noti b{font-size:14px;display:block} .noti small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .noti.rojo b{color:#8a1f1f} .noti.naranja b{color:#9a6212} .noti.rotar b{color:#2f7a45}
+  .notiSec{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:600;margin:12px 0 2px}
+  .noti button{background:#efe6e2;color:var(--vino);font-size:12px;padding:6px 10px;font-weight:600}
+  .lAviso{margin-top:6px;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35}
+  .lAviso.ok{background:#eaf4ec;color:#2f7a45} .lAviso.w{background:#fff4e0;color:#9a6212} .lAviso.r{background:#fbeaea;color:#8a1f1f}
+  .rcFix{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap} .rcFix button{font-size:12px;padding:7px 11px;background:#fff4e0;color:#9a6212;border:1px solid #f3e0bd}
+  .rcEsc{margin-top:6px}
+  .rcFichas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .rcFichas button{font-size:12px;padding:6px 10px;background:#efe6e2;color:var(--txt)} .rcFichas button.on{background:var(--vino);color:#fff}
+  .rcNm{flex:1 1 calc(100% - 50px);min-width:0;font-size:14px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rcNm small{font-weight:400;color:var(--mut);font-size:12px} .rcNm.dudoso{border-color:#b7791f;background:#fff8ec;color:#9a6212}
+  .rcNm .edN{margin-left:auto;background:none;padding:2px 4px;font-size:14px}
+  .rcFix .nuevoV{background:#f3ecf8;color:#6b3a8a;border-color:#e2d3ee} .rcFix .okV{background:#eaf4ec;color:#2f7a45;border-color:#cfe6d6}
+  .rfL{margin:4px 0 10px 26px;padding:0;max-height:150px;overflow:auto;font-size:12px;text-align:left} .rfL li{margin:2px 0}
+  .rcGuia{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbf8f6}
+  .rcGuia .gTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px} .rcGuia .gTabs button{font-size:13px;padding:8px;background:#efe6e2;color:var(--txt)} .rcGuia .gTabs button.on{background:var(--vino);color:#fff}
+  .gGrp{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#fff;color:var(--txt);border:1px solid var(--line);margin-top:6px;padding:10px 12px;font-size:14px}
+  .gGrp small{color:var(--mut);font-weight:400} .gGrp.ok{border-color:#cfe6d6;background:#eaf4ec}
+  .gRow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)} .gRow .n{flex:1;min-width:0;font-size:14px;font-weight:600} .gRow .n small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+  .gRow input{width:58px;padding:8px 4px;text-align:center;font-size:15px} .gRow .gOk{padding:8px 10px;font-size:13px;background:#eaf4ec;color:#2f7a45;white-space:nowrap}
+  .gRow.ok{background:#f1f8f3} .gRow.ok .n::after{content:' ✓';color:#2f7a45}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mútán · Vinos</h1>
+  <input type="hidden" id="usuario">
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="campana" aria-label="Notificaciones" style="position:relative;background:#ffffff22;color:#fff;font-size:17px;width:38px;height:36px;padding:0;border-radius:20px;border:1px solid #ffffff44">🔔<span id="campNum" hidden style="position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e0464f;color:#fff;font-size:11px;font-weight:700;line-height:19px;border:2px solid var(--vino)"></span></button>
+    <button id="quien" style="background:#ffffff22;color:#fff;font-size:13px;padding:7px 11px;border-radius:20px;border:1px solid #ffffff44">👤 —</button>
+  </div>
+</header>
+<div id="notiBox" hidden style="position:fixed;inset:0;background:#0006;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:70px 12px 12px">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0004">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">🔔 Avisos importantes</b><button id="notiCerrar" style="background:#efe6e2;color:var(--txt);padding:6px 12px;font-size:13px">Cerrar</button></div>
+    <div id="notiL"></div>
+  </div>
+</div>
+<div id="login" style="position:fixed;inset:0;background:var(--vino);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:320px;text-align:center;color:#fff">
+    <div style="font-size:22px;font-weight:700;margin-bottom:4px">Mútán · Vinos</div>
+    <div style="opacity:.8;margin-bottom:18px">Introduce tu código</div>
+    <div id="pinPuntos" style="display:flex;justify-content:center;gap:14px;margin-bottom:10px"></div>
+    <div id="pinError" style="min-height:22px;color:#ffd2d2;font-size:14px;margin-bottom:8px"></div>
+    <div id="pinTeclas" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div>
+  </div>
+</div>
+<nav class="nav">
+  <button id="navVentas" class="on">🍷 Ventas</button>
+  <button id="navInv" class="solo-admin">📦 Inventario</button>
+  <button id="navSum">🧑‍🍳 Sumiller</button>
+  <button id="navPanel" class="solo-admin">📊 Panel</button>
+</nav>
+
+<main id="vInv" hidden>
+  <div class="box" id="trPend" hidden style="background:#fff8ec;border:1px solid #f3e0bd"></div>
+  <div class="box">
+    <label>Entrada de vino</label>
+    <div class="row">
+      <button class="btn-foto" id="btnAlbaran" style="flex:1">📄 Foto albarán</button>
+      <button class="btn-foto" id="btnManual" style="flex:1">✍️ Entrada manual</button>
+      <input id="fileAlbaran" type="file" accept="image/*" hidden>
+    </div>
+    <button class="btn-foto" id="btnTraspaso" style="width:100%;margin-top:8px">🔁 Llevar botellas de Almacén a Mutan</button>
+    <button class="btn-foto" id="btnRecuento" style="width:100%;margin-top:8px;background:var(--vino);color:#fff">📋 Hacer inventario mensual</button>
+    <button class="btn-foto" id="btnMerma" style="width:100%;margin-top:8px">🗑 Apuntar merma</button>
+
+    <div class="vacio" style="font-size:13px">Foto del albarán → reviso las líneas y te pregunto dónde va cada botella (Almacén o Mutan). O toca un vino de la lista para añadir cajas a mano.</div>
+  </div>
+
+  <div class="box" id="rcBox" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div><label style="margin:0">📋 Inventario mensual</label><div id="rcInfo" style="font-size:13px;color:var(--mut);margin-top:2px"></div></div>
+      <button id="rcCerrar" style="background:#efe6e2;color:var(--txt);padding:6px 10px;font-size:13px">Pausar</button>
+    </div>
+    <div id="rcCont">
+      <div class="row" style="margin:12px 0 6px;align-items:center;gap:8px;font-size:14px">Añadiendo en
+        <div class="ub" id="rcUbi"><button data-u="Almacén" class="on">🏚 Almacén</button><button data-u="Mutan">🍷 Mutan</button></div></div>
+      <div class="rcAdd">
+        <button class="btn-foto" id="rcBtnBot">📷 Foto botella</button>
+        <button class="btn-foto" id="rcBtnLista">📝 Foto de lista</button>
+        <button class="btn-foto" id="rcBtnGuia" style="grid-column:1/-1">📋 Contar por tipo, proveedor o zona</button>
+        <input id="rcFileBot" type="file" accept="image/*" capture="environment" hidden>
+        <input id="rcFileLista" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div id="rcBot" class="rcBot" hidden>
+        <div id="rcBotFotos" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div class="rcAdd" style="margin-top:8px"><button class="btn-foto" id="rcContra">＋ Contraetiqueta</button><button class="btn-ok" id="rcIdent">✓ Identificar</button></div>
+        <button id="rcBotX" style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0">Descartar fotos</button>
+      </div>
+      <div class="sugBox" style="margin-top:8px"><input id="rcBuscar" type="search" placeholder="🔎 O búscalo a mano (3 letras)…" autocomplete="off"><ul class="sugList" id="rcSug" hidden></ul></div>
+      <div id="rcGuia" class="rcGuia" hidden></div>
+      <div class="aviso" id="rcAviso"></div>
+      <div id="rcFilas"></div>
+      <div class="vacio" id="rcVacio" style="font-size:13px">Haz foto de cada botella (etiqueta y contraetiqueta), sube fotos de listas o búscalo a mano. Todo se guarda en este aparato hasta que lo agregues.</div>
+      <div class="acciones" style="margin-top:12px"><button class="btn-no" id="rcVaciar">Vaciar</button><button class="btn-ok" id="rcVer">👁 Ver inventario</button></div>
+    </div>
+    <div id="rcRev" hidden>
+      <div id="rcRevRes" style="margin-top:10px"></div>
+      <label class="rcChk"><input type="checkbox" id="rcCompAlm"><span>He contado <b>todo el Almacén</b>: lo que no aparece está a 0</span></label>
+      <label class="rcChk"><input type="checkbox" id="rcCompMut"><span>He contado <b>todo Mutan</b>: lo que no aparece está a 0</span></label>
+      <div class="acciones" style="margin-top:12px"><button class="btn-no" id="rcVolver">← Seguir contando</button><button class="btn-ok" id="rcGuardar">✅ Agregar inventario a la base de datos</button></div>
+    </div>
+  </div>
+  <div class="box" id="entBox" hidden>
+    <label id="entTit">Entrada · revisa y confirma</label>
+    <div class="row" id="trDir" style="margin-bottom:8px;align-items:center;gap:8px;font-size:14px" hidden>
+      <div class="ub"><button data-d="Almacén" class="on">Almacén → Mutan</button><button data-d="Mutan">Mutan → Almacén</button></div>
+    </div>
+    <div class="row" id="eDatos" style="margin-bottom:6px">
+      <input id="eProv" type="text" placeholder="Proveedor" style="font-size:15px;padding:10px">
+      <input id="eNum" type="text" placeholder="Nº albarán" style="font-size:15px;padding:10px;max-width:150px">
+    </div>
+    <div class="aviso" id="entAviso"></div>
+    <div class="row" id="eTodo" style="margin:8px 0 2px;font-size:13px;color:var(--mut);align-items:center;gap:6px">Todo a:
+      <div class="ub" id="ubTodo"><button data-u="Almacén">Almacén</button><button data-u="Mutan">Mutan</button></div>
+    </div>
+    <div class="sugBox">
+      <input id="entBuscar" type="search" placeholder="🔎 Escribe 3 letras del vino o la bodega…" autocomplete="off">
+      <ul class="sugList" id="entSug" hidden></ul>
+    </div>
+    <div id="entFilas"></div>
+    <div class="vacio" id="entVacio" style="font-size:13px">Escribe arriba 3 letras y toca el vino, o tócalo en la lista de abajo.</div>
+    <div class="acciones" style="margin-top:10px">
+      <button class="btn-no" id="entCancelar">Cancelar</button>
+      <button class="btn-ok" id="entOk">OK · Añadir al stock</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <label for="qi">Stock</label>
+    <input id="qi" type="search" placeholder="Buscar vino, bodega o distribuidor…" autocomplete="off">
+    <div class="filtros" id="filtros">
+      <button data-f="" class="on">Todos</button><button data-f="stock">Con stock</button><button data-f="sin">Sin stock</button><button data-f="Almacén">En Almacén</button><button data-f="Mutan">En Mutan</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;font-size:11px;color:var(--mut);margin-top:10px;padding-right:2px"><span style="min-width:56px;text-align:center">Almacén</span><span style="min-width:56px;text-align:center">Mutan</span><span style="min-width:56px;text-align:center">Total</span></div>
+    <ul class="res" id="resInv"></ul>
+    <div class="vacio" id="invVacio">Cargando inventario…</div>
+    <button class="btn-foto" id="btnNuevoInv" style="width:100%;margin-top:8px">➕ Vino nuevo (no está en el inventario)</button>
+    <div id="nuevoInvBox" hidden style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px">
+      <input id="niVino" type="text" placeholder="Nombre del vino y añada" style="margin-bottom:8px">
+      <input id="niProd" type="text" placeholder="Productor / bodega" style="margin-bottom:8px">
+      <div class="row" style="margin-bottom:8px">
+        <select id="niSec" class="sel"><option>Tintos</option><option>Blancos</option><option>Orange</option><option>Rosados</option><option>Espumosos</option><option>Fortificados</option><option>Magnums</option><option>Otros</option></select>
+        <input id="niPvp" type="text" inputmode="decimal" placeholder="PVP €" style="max-width:110px">
+      </div>
+      <div class="acciones"><button class="btn-no" id="niCancelar">Cancelar</button><button class="btn-ok" id="niGuardar">Crear y añadir</button></div>
+    </div>
+  </div>
+  <div class="box" id="meBox" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center"><label style="margin:0">🗑 Apuntar merma</label><button id="meCerrar" style="background:#efe6e2;color:var(--txt);padding:6px 10px;font-size:13px">Cerrar</button></div>
+    <div style="font-size:12px;color:var(--mut);margin:2px 0 8px">Descuenta del stock y queda en “Últimas entradas” (se puede deshacer).</div>
+    <div class="sugBox"><input id="meBuscar" type="search" placeholder="🔎 3 letras del vino o la bodega…" autocomplete="off"><ul class="sugList" id="meSug" hidden></ul></div>
+    <div id="meSel"></div>
+    <div class="meLbl">Motivo</div><div class="meChips" id="meMot"></div>
+    <div class="meLbl">Cantidad</div>
+    <div class="meRow"><div class="ub" id="meFmt"><button data-f="bot" class="on">Botellas</button><button data-f="copa">Copas</button></div>
+      <div class="meCant"><button id="meMenos">−</button><b id="meN">1</b><button id="meMas">+</button></div></div>
+    <div class="meLbl">Dónde</div><div class="ub" id="meUbi"><button data-u="Mutan" class="on">🍷 Mutan</button><button data-u="Almacén">🏚 Almacén</button></div>
+    <button class="btn-ok" id="meGuardar" style="width:100%;margin-top:14px" disabled>Elige el vino</button>
+  </div>
+  <div class="box" id="abBox">
+    <div style="display:flex;justify-content:space-between;align-items:center"><label style="margin:0">🍾 Botellas abiertas (copas)</label><button id="abRecargar" style="background:#efe6e2;color:var(--txt);padding:6px 10px;font-size:13px">↻</button></div>
+    <div style="font-size:12px;color:var(--mut);margin:2px 0 6px">Se abren solas al vender la primera copa; cada copa vendida descuenta una (6 por botella). 🟢 hoy/ayer · 🟠 2–3 días · 🔴 4+ días.</div>
+    <div id="abL" class="vacio">Cargando…</div>
+    <button class="btn-foto" id="abNueva" style="width:100%;margin-top:10px">➕ Añadir botella abierta</button>
+    <div id="abForm" hidden style="margin-top:10px">
+      <div class="sugBox"><input id="abBuscar" type="search" placeholder="🔎 3 letras del vino…" autocomplete="off"><ul class="sugList" id="abSug" hidden></ul></div>
+      <div id="abSel"></div>
+      <div class="meLbl">¿Cuántas copas quedan?</div><div class="meChips" id="abCopas">${[6,5,4,3,2,1].map(n => `<button data-n="${n}" class="${n===6?'on':''}">${n}</button>`).join('')}</div>
+      <div class="acciones" style="margin-top:12px"><button class="btn-no" id="abCancelar">Cancelar</button><button class="btn-ok" id="abGuardar" disabled>Elige el vino</button></div>
+    </div>
+  </div>
+  <div class="box" id="heBox">
+    <div style="display:flex;justify-content:space-between;align-items:center"><label style="margin:0">🕘 Últimas entradas</label><button id="heRecargar" style="background:#efe6e2;color:var(--txt);padding:6px 10px;font-size:13px">↻</button></div>
+    <div style="font-size:12px;color:var(--mut);margin:2px 0 6px">Toca una entrada para ver sus vinos. Si algo se agregó mal, deshazlo: queda guardado en la hoja “Entradas borradas”.</div>
+    <div id="heLista" class="vacio">Cargando…</div>
+    <button id="heMas" class="btn-foto" style="width:100%;margin-top:8px" hidden>Ver más</button>
+    <div id="heNuevosW" hidden><div class="rcSec" style="margin-top:16px">🆕 Vinos nuevos dados de alta</div><div id="heNuevos"></div></div>
+  </div>
+</main>
+
+<main id="vPanel" hidden>
+  <div class="ppTabs" id="ppTabs">
+    <button data-t="res" class="on">Resumen</button>
+    <button data-t="ped">🛒 Pedidos <span class="ppBadge" id="ppBadge" hidden></span></button>
+    <button data-t="prov">📇 Proveedores</button>
+    <button data-t="hist">🕓 Historial</button>
+    <button data-t="eq">👥 Equipo</button>
+    <button data-t="mar">💶 Márgenes</button>
+    <button data-t="par">💤 Parados</button>
+    <button data-t="copa">🥂 Copa del día</button>
+    <button data-t="disp" id="ppTabDisp" hidden>📱 Dispositivos</button>
+  </div>
+  <div id="ppCargando" class="ppBox ppSub">Cargando panel…</div>
+  <section id="ppRes" hidden>
+    <div class="ppBox"><div class="ppFil" id="ppPer">
+      <button class="ppChip" data-p="hoy">Hoy</button><button class="ppChip" data-p="sem">7 días</button><button class="ppChip on" data-p="mes">30 días</button><button class="ppChip" data-p="todo">Todo</button>
+      <select id="ppTipo"><option value="">Todos los tipos</option></select>
+      <select id="ppUbi"><option value="">Almacén + Mutan</option><option value="alm">Solo Almacén</option><option value="mut">Solo Mutan</option></select>
+    </div></div>
+    <div class="ppKpis" id="ppKpis"></div>
+    <div class="ppBox"><h3>🔔 Alertas</h3><div id="ppAlertas"></div></div>
+    <div class="ppDos">
+      <div class="ppBox"><h3>🏆 Más vendidos <span style="text-transform:none;letter-spacing:0">por importe</span></h3><div class="ppBars" id="ppTop"></div></div>
+      <div class="ppBox"><h3>🍷 Ventas por tipo</h3><div class="ppBars" id="ppGTipo"></div><h3 style="margin-top:16px">📦 Stock por sección</h3><div class="ppBars" id="ppSec"></div></div>
+    </div>
+  </section>
+  <section id="ppPed" hidden>
+    <div class="ppBox">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h2>🛒 Pedidos a proveedores</h2><div class="ppSub">Vinos de la carta que se están acabando, agrupados por proveedor</div></div>
+        <button class="ppBtn" id="ppNuevoPed">➕ Nuevo pedido</button>
+      </div>
+      <div class="ppFil" style="margin-top:10px">
+        <span style="font-size:13px">Avisar con</span><input type="number" id="ppUmbral" value="5" min="0" style="width:64px"><span style="font-size:13px">botellas o menos</span>
+        <span style="font-size:13px">· cubrir</span><select id="ppSem" style="width:auto"><option value="1">1 semana</option><option value="2">2 semanas</option><option value="3">3 semanas</option><option value="4">4 semanas</option></select>
+        <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0;color:var(--txt);font-weight:400"><input type="checkbox" id="ppSolo" style="width:18px;height:18px;accent-color:var(--vino)"> Solo los que se venden</label>
+        <input type="search" id="ppBus" placeholder="Buscar vino…" style="flex:1 1 160px">
+      </div>
+      <div class="ppFil" style="margin-top:8px;font-size:13px">
+        Firma <input type="text" id="ppFirma" style="flex:1 1 160px">
+        Entrega <input type="text" id="ppEntrega" value="Lunes a viernes, de 10 a 13 h" style="flex:1 1 160px">
+      </div>
+    </div>
+    <div id="ppPedidos"></div>
+  </section>
+  <section id="ppProv" hidden>
+    <div class="ppBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><h2>📇 Proveedores</h2><div class="ppSub">Correos y WhatsApp guardados. Se usan en los pedidos con un toque.</div></div>
+        <button class="ppBtn" id="ppNuevoProv">➕ Nuevo proveedor</button>
+      </div>
+    </div>
+    <div id="ppProvs"></div>
+  </section>
+  <section id="ppHist" hidden>
+    <div class="ppBox"><h2>🕓 Pedidos enviados</h2><div class="ppSub">Quién lo envió, cuándo, a quién y qué se pidió</div><div id="ppHistL" style="margin-top:8px"></div></div>
+  </section>
+  <section id="ppMar" hidden>
+    <div class="eqKpis" id="mgKpis"></div>
+    <div class="ppBox"><label class="rcChk" style="margin:0;justify-content:space-between"><span><b>Sumiller: recomendar primero los de más margen</b><br><span class="ppSub">Entre los vinos que encajan con lo que pide el cliente. No lo dice en voz alta.</span></span><input type="checkbox" id="mgSum"></label></div>
+    <div class="ppBox"><h2>💶 Margen por vino</h2><div class="ppSub">Coste por botella sin IVA: se lee del albarán al registrar entradas y se puede escribir aquí. Ganado = vendido − coste, en el periodo.</div>
+      <div class="ppFil" id="mgPer" style="margin-top:8px"><button class="ppChip" data-d="7">7 días</button><button class="ppChip on" data-d="30">30 días</button><button class="ppChip" data-d="todo">Todo</button>
+        <select id="mgOrd" style="width:auto"><option value="gan">Ordenar: € ganados</option><option value="pct">Ordenar: % margen</option><option value="bajo">Solo margen bajo (&lt; 65 %)</option><option value="sin">Solo sin coste</option></select></div>
+      <div id="mgTab" style="margin-top:8px"></div>
+      <div class="ppSub" style="margin-top:8px">🟢 ≥ 65 % · 🟠 55–65 % · 🔴 &lt; 55 %. Copa: precio de copa × 6 frente al coste de la botella.</div></div>
+  </section>
+  <section id="ppPar" hidden>
+    <div class="eqKpis" id="paKpis"></div>
+    <div class="ppBox"><h2>💤 Vinos parados</h2><div class="ppSub" id="paSub"></div>
+      <div class="ppFil" id="paDias" style="margin-top:8px"><button class="ppChip" data-d="15">+15 días</button><button class="ppChip on" data-d="30">+30 días</button><button class="ppChip" data-d="60">+60 días</button><button class="ppChip" data-d="90">+90 días</button></div>
+      <div id="paL" style="margin-top:6px"></div></div>
+  </section>
+  <section id="ppCopa" hidden>
+    <div id="cdActual"></div>
+    <div class="ppBox"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥂 Propuestas para abrir por copas <button id="cdInfo" aria-label="Qué significa el número" style="flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#efe6e2;color:var(--vino);font-weight:700;font-size:15px;padding:0">i</button></h2><div class="ppSub">Puntúa: botella ya abierta, vino parado, mucho stock y buen margen. Elegida, sale arriba en Ventas y el sumiller la ofrece primero.</div><div id="cdL" style="margin-top:6px"></div></div>
+  </section>
+  <section id="ppDisp" hidden>
+    <div class="ppBox" id="dvAlta"></div>
+    <div class="ppBox"><h2>📱 Dispositivos</h2><div class="ppSub">Solo entran los aprobados, aunque alguien tenga el enlace y un código. Toca el nombre para cambiarlo. 🔒 Solo lo ves tú.</div><div id="dvL" style="margin-top:6px"></div></div>
+  </section>
+  <section id="ppEq" hidden>
+    <div class="ppBox"><div class="ppFil" id="eqPer">
+      <button class="ppChip" data-d="hoy">Hoy</button><button class="ppChip" data-d="7">7 días</button><button class="ppChip on" data-d="30">30 días</button><button class="ppChip" data-d="mes">Este mes</button></div>
+      <div class="ppSub" style="margin-top:8px">Cada venta cuenta para quien la registra con su código.</div></div>
+    <div class="eqKpis" id="eqKpis"></div>
+    <div class="ppBox"><h2>🏆 Ranking de ventas de vino</h2><div class="ppSub">Toca una persona para ver el detalle</div><div id="eqRank" style="margin-top:6px"></div></div>
+    <div class="ppBox"><h2>🧑‍🍳 ¿Compensa un camarero-sumiller extra?</h2><div class="ppSub">Cuánto vino extra tendría que vender para pagarse solo</div>
+      <div class="eqRow"><span>Coste empresa (€/hora)</span><input class="eqNum" id="eqCH" type="number" inputmode="decimal" value="16"></div>
+      <div class="eqRow"><span>Horas por semana</span><input class="eqNum" id="eqHS" type="number" inputmode="decimal" value="20"></div>
+      <div class="eqRow"><span>Margen medio del vino (%)</span><input class="eqNum" id="eqMg" type="number" inputmode="decimal" value="65"></div>
+      <div class="eqRes" id="eqRes"></div></div>
+  </section>
+</main>
+<div id="ppModal"><div id="ppHoja"></div></div>
+
+<main id="vSum" hidden>
+  <div class="box">
+    <label>Pregunta al sumiller</label>
+    <div class="sug" id="sug">
+      <button>¿Tenemos Hey 2025?</button>
+      <button>Un tinto ligero para carne a la brasa</button>
+      <button>¿Qué blanco recomiendo con pescado?</button>
+      <button>¿Qué hay en el restaurante (Mutan) de espumosos?</button>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="box" style="position:sticky;bottom:0;margin-top:12px;margin-bottom:0;box-shadow:0 -4px 14px #0001">
+    <div id="sumFotoPrev" style="margin-bottom:8px" hidden></div>
+    <div class="row">
+      <button class="btn-foto" id="sumFoto" aria-label="Foto de botella" style="padding:12px">📷</button>
+      <input id="sumQ" type="text" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off">
+      <button class="btn-ok" id="sumEnviar" style="flex:0 0 auto">➤</button>
+      <input id="sumFile" type="file" accept="image/*" capture="environment" hidden>
+    </div>
+    <button id="sumNuevo" style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0;font-weight:500">Nueva conversación</button>
+  </div>
+</main>
+
+<main id="vVentas">
+  <div id="copaBan"></div>
+  <div class="box">
+    <label for="q">Vino vendido</label>
+    <div class="row">
+      <input id="q" type="search" placeholder="Nombre o bodega…" autocomplete="off">
+      <input id="anada" type="text" inputmode="numeric" placeholder="Añada" maxlength="4">
+    </div>
+    <div class="row" style="margin-top:10px" id="filaFoto" hidden>
+      <button class="btn-foto" id="btnFoto" style="flex:1">📷 Etiqueta</button>
+      <button class="btn-foto" id="btnLista" style="flex:1">📝 Lista</button>
+      <button class="btn-foto" id="btnTicket" style="flex:1">🧾 Tickets</button>
+      <input id="fileTicket" type="file" accept="image/*" multiple hidden>
+      <input id="fileLista" type="file" accept="image/*" capture="environment" hidden>
+      <input id="file" type="file" accept="image/*" capture="environment" hidden>
+    </div>
+    <div id="fotosPanel" hidden style="margin-top:10px">
+      <div id="thumbs" style="margin-bottom:10px"></div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn-foto" id="btnContra" style="flex:1">📷 Contraetiqueta</button>
+        <button class="btn-foto" id="btnOtra" style="flex:1">➕ Otra botella</button>
+      </div>
+      <button class="btn-ok" id="btnListo" style="width:100%">✓ Listo</button>
+      <button class="btn-no" id="btnBorrarFotos" style="width:100%;margin-top:8px;font-size:14px">Descartar fotos</button>
+    </div>
+    <ul class="res" id="res"></ul>
+    <div class="vacio" id="vacio">Cargando carta…</div>
+    <button class="btn-foto" id="btnNuevo" style="width:100%;margin-top:8px" hidden>➕ Añadir vino fuera de carta</button>
+    <div id="nuevoBox" hidden style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px">
+      <label>Vino fuera de carta</label>
+      <input id="nVino" type="text" placeholder="Bodega y nombre del vino" style="margin-bottom:8px">
+      <div class="row" style="margin-bottom:8px">
+        <input id="nAnada" type="text" inputmode="numeric" placeholder="Añada" maxlength="4">
+        <input id="nPrecio" type="text" inputmode="decimal" placeholder="Precio €">
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <select id="nTipo" class="sel"><option>Tinto</option><option>Blanco</option><option>Rosado</option><option>Espumoso</option><option>Por copas</option><option>Otro</option></select>
+        <select id="nFormato" class="sel"><option>Botella</option><option>Copa</option><option>Magnum</option></select>
+      </div>
+      <div class="acciones">
+        <button class="btn-no" id="nCancelar">Cancelar</button>
+        <button class="btn-ok" id="nGuardar">Guardar y seguir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box" id="listaBox" hidden>
+    <label id="listaTit">Lista leída · revisa y confirma</label>
+    <div class="aviso" id="ticketAviso"></div>
+    <div class="row" id="listaMesaFila" style="align-items:center;gap:10px;margin:6px 0" hidden>
+      <span style="font-size:14px;color:var(--mut);white-space:nowrap">🪑 Mesa</span>
+      <input id="listaMesa" type="text" inputmode="numeric" placeholder="Nº mesa" style="font-size:15px;padding:10px;min-width:0;flex:1">
+      <button type="button" class="mini barraBtn" data-t="listaMesa" data-v="B1" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B1</button>
+      <button type="button" class="mini barraBtn" data-t="listaMesa" data-v="B2" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B2</button>
+      <button type="button" class="mini barraBtn" data-t="listaMesa" data-v="B3" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B3</button>
+      <button type="button" class="mini barraBtn" data-t="listaMesa" data-v="B4" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B4</button>
+    </div>
+    <div id="listaFilas"></div>
+    <div class="acciones" style="margin-top:12px">
+      <button class="btn-no" id="listaCancelar">Cancelar</button>
+      <button class="btn-ok" id="listaOk">OK · Registrar todo</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="tabs">
+      <button id="tabUlt" class="tab on">Últimas ventas</button>
+      <button id="tabBor" class="tab solo-admin">Ventas borradas</button>
+    </div>
+    <div id="ultimas" class="vacio">—</div>
+    <div id="borradas" hidden class="vacio">—</div>
+  </div>
+</main>
+
+<div id="modal">
+  <div class="sheet">
+    <div class="bot">
+      <div class="foto" id="mFoto"></div>
+      <div style="flex:1">
+        <span class="chip" id="mTipo"></span>
+        <h2 id="mVino"></h2>
+        <div class="anada" id="mAnada"></div>
+        <div class="dato" id="mOrigen"></div>
+        <div class="dato" id="mUva"></div>
+        <div class="dato" id="mPrecio"></div>
+      </div>
+    </div>
+    <a id="mGoogle" target="_blank" rel="noopener" class="btn-foto" style="display:block;text-align:center;text-decoration:none;border-radius:10px;padding:11px;font-weight:600;margin-top:12px">🔎 Ver la botella en Google Imágenes</a>
+    <div class="aviso" id="mAviso"></div>
+    <div class="cant">
+      <button id="menos" aria-label="Menos">−</button>
+      <span id="mCant">1</span>
+      <button id="mas" aria-label="Más">+</button>
+    </div>
+    <div id="mUnidad" style="text-align:center;color:var(--mut);font-size:14px;margin:-8px 0 14px"></div>
+    <div class="row" style="align-items:center;margin-bottom:12px;gap:10px">
+      <span style="font-size:14px;color:var(--mut);white-space:nowrap">🪑 Mesa</span>
+      <input id="mMesa" type="text" inputmode="numeric" placeholder="Nº mesa" style="font-size:15px;padding:10px;min-width:0;flex:1">
+      <button type="button" class="mini barraBtn" data-t="mMesa" data-v="B1" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B1</button>
+      <button type="button" class="mini barraBtn" data-t="mMesa" data-v="B2" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B2</button>
+      <button type="button" class="mini barraBtn" data-t="mMesa" data-v="B3" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B3</button>
+      <button type="button" class="mini barraBtn" data-t="mMesa" data-v="B4" style="background:#efe6e2;color:var(--vino);padding:9px 10px;font-size:14px">B4</button>
+    </div>
+    <div class="acciones">
+      <button class="btn-no" id="cancelar">Cancelar</button>
+      <button class="btn-ok" id="confirmar">OK · Registrar venta</button>
+    </div>
+  </div>
+</div>
+
+<div id="seguro" style="position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:20px">
+  <div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;box-shadow:0 10px 40px #0004">
+    <div id="seguroTit" style="font-size:18px;font-weight:700;margin-bottom:8px">¿Estás seguro?</div>
+    <div id="seguroTxt" style="font-size:15px;color:var(--mut);margin-bottom:18px;line-height:1.4"></div>
+    <div class="acciones"><button class="btn-no" id="seguroNo">No, volver</button><button class="btn-ok" id="seguroSi" style="background:#8a1f1f">Sí, deshacer</button></div>
+  </div>
+</div>
+
+<div id="detalle" style="position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:11">
+  <div class="sheet">
+    <div class="bot">
+      <div class="foto" id="dFoto" style="width:110px;min-width:110px;height:170px"></div>
+      <div style="flex:1">
+        <span class="chip" id="dTipo"></span>
+        <h2 id="dVino"></h2>
+        <div class="anada" id="dAnada"></div>
+        <div class="dato" id="dOrigen"></div>
+        <div class="dato" id="dUva"></div>
+      </div>
+    </div>
+    <div style="background:#faf6f3;border-radius:12px;padding:12px;margin:14px 0;font-size:15px;line-height:1.7" id="dVenta"></div>
+    <a id="dGoogle" target="_blank" rel="noopener" class="btn-foto" style="display:block;text-align:center;text-decoration:none;border-radius:10px;padding:12px;font-weight:600;margin-bottom:10px">🔎 Ver la botella en Google Imágenes</a>
+    <button class="btn-no" style="width:100%" id="dCerrar">Cerrar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* © 2026 Ignacio Dehoy Muñoz · Todos los derechos reservados. Mútán · Vinos. */
+(function(){
+  var $ = function(i){ return document.getElementById(i); }, PIN = '';
+  function dev(){
+    var id = ''; try { id = localStorage.getItem('mutan_dev') || ''; } catch(_){}
+    if (!id){ var a = new Uint8Array(16); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (var i = 0; i < 16; i++) a[i] = Math.random() * 256 | 0;
+      id = 'd' + Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('mutan_dev', id); } catch(_){} }
+    var ua = navigator.userAgent, tablet = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua));
+    var tipo = /iPhone/.test(ua) ? 'iPhone' : tablet ? (/Android/.test(ua) ? 'Tablet Android' : 'iPad') : /Android/.test(ua) ? 'Móvil Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'PC Windows' : 'Dispositivo';
+    return { id: id, tipo: tipo };
+  }
+  function puntos(){ $('pinPuntos').innerHTML = [0,1,2,3].map(function(i){ return '<span class="pinP ' + (i < PIN.length ? 'on' : '') + '"></span>'; }).join(''); }
+  function msg(e){ return String(e && e.message || e).replace(/^(Error: )?(SESION|DISPOSITIVO):\s*/, '🔒 '); }
+  function pedir(m){ PIN = ''; puntos(); $('login').style.display = 'flex'; $('pinError').textContent = m || ''; }
+  // El programa se guarda en este aparato: se abre al instante y se actualiza en segundo plano
+  function arrancarJs(ses, js){
+    if (window.__APP) return; window.__APP = true;
+    try { localStorage.setItem('mutan_ses', JSON.stringify({ nombre: ses.nombre, rol: ses.rol, token: ses.token, t: Date.now() })); } catch(_){}
+    $('pinError').textContent = ''; (0, eval)(js);
+  }
+  function cargar(ses){
+    var guardado = ''; try { guardado = localStorage.getItem('mutan_js') || ''; } catch(_){}
+    if (guardado) arrancarJs(ses, guardado); else $('pinError').textContent = 'Cargando…';
+    google.script.run.withSuccessHandler(function(js){
+      if (js !== guardado) try { localStorage.setItem('mutan_js', js); } catch(_){}
+      if (!guardado) arrancarJs(ses, js);
+    }).withFailureHandler(function(e){ if (guardado) return; try { localStorage.removeItem('mutan_ses'); } catch(_){} pedir(msg(e)); }).api(ses.token, 'getAppJs', []);
+  }
+  function entrar(){
+    var pin = PIN; $('pinError').textContent = 'Comprobando…';
+    google.script.run.withSuccessHandler(function(r){ cargar(r); })
+      .withFailureHandler(function(e){ pedir(msg(e)); }).login(pin, dev());
+  }
+  $('pinTeclas').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map(function(k){ return k ? '<button class="pinT" data-k="' + k + '">' + k + '</button>' : '<span></span>'; }).join('');
+  Array.prototype.forEach.call($('pinTeclas').querySelectorAll('button'), function(b){ b.onclick = function(){
+    if (window.__APP) return; $('pinError').textContent = '';
+    if (b.dataset.k === '⌫') PIN = PIN.slice(0, -1); else if (PIN.length < 4) PIN += b.dataset.k;
+    puntos(); if (PIN.length === 4) entrar(); }; });
+  document.addEventListener('keydown', function(e){ if (window.__APP || $('login').style.display === 'none') return;
+    if (/^\d$/.test(e.key) && PIN.length < 4){ PIN += e.key; puntos(); if (PIN.length === 4) entrar(); }
+    else if (e.key === 'Backspace'){ PIN = PIN.slice(0, -1); puntos(); } });
+  var s = null; try { s = JSON.parse(localStorage.getItem('mutan_ses') || 'null'); } catch(_){}
+  if (s && s.token && Date.now() - (s.t || 0) < 30 * 60000) cargar(s); else pedir();
+})();
+</script>
+<div style="text-align:center;font-size:11px;color:#a8988f;padding:18px 0 26px">© 2026 Ignacio Dehoy Muñoz · Todos los derechos reservados</div>
+</body>
+</html>
