@@ -344,6 +344,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .tkTh{position:relative;flex:none} .tkTh img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block} .tkTh button{position:absolute;top:-4px;right:-4px;width:20px;height:20px;padding:0;border-radius:50%;font-size:11px;background:#fff;color:var(--txt);border:1px solid var(--line)}
   .tkBtns{display:flex;gap:8px} .tkBtns button{flex:1}
   @keyframes resalta{0%,60%{box-shadow:0 0 0 3px #d9a400;background:#fff6d6}100%{box-shadow:none}} .resalta{animation:resalta 2.6s ease-out}
+  .cuP{background:#faf6f3;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
   .rcFix .nuevoV{background:#f3ecf8;color:#6b3a8a;border-color:#e2d3ee} .rcFix .okV{background:#eaf4ec;color:#2f7a45;border-color:#cfe6d6}
   .rfL{margin:4px 0 10px 26px;padding:0;max-height:150px;overflow:auto;font-size:12px;text-align:left} .rfL li{margin:2px 0}
   .rcGuia{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbf8f6}
@@ -523,6 +524,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     <button data-t="hist">🕓 Historial</button>
     <button data-t="eq">👥 Equipo</button>
     <button data-t="mar">💶 Márgenes</button>
+    <button data-t="cua">🔎 Cuadre</button>
     <button data-t="par">💤 Parados</button>
     <button data-t="copa">🥂 Copa del día</button>
     <button data-t="disp" id="ppTabDisp" hidden>📱 Dispositivos</button>
@@ -581,6 +583,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
       <div id="mgTab" style="margin-top:8px"></div>
       <div class="ppSub" style="margin-top:8px">🟢 ≥ 65 % · 🟠 55–65 % · 🔴 &lt; 55 %. Copa: precio de copa × 6 frente al coste de la botella.</div></div>
   </section>
+  <section id="ppCua" hidden><div id="cuC"><div class="ppBox"><div class="ppSub">Cargando el cuadre…</div></div></div></section>
   <section id="ppPar" hidden>
     <div class="eqKpis" id="paKpis"></div>
     <div class="ppBox"><h2>💤 Vinos parados</h2><div class="ppSub" id="paSub"></div>
@@ -796,7 +799,11 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     var guardado = ''; try { guardado = localStorage.getItem('mutan_js') || ''; } catch(_){}
     if (guardado) arrancarJs(ses, guardado); else $('pinError').textContent = 'Cargando…';
     google.script.run.withSuccessHandler(function(js){
-      if (js !== guardado) try { localStorage.setItem('mutan_js', js); } catch(_){}
+      if (js !== guardado){ try { localStorage.setItem('mutan_js', js); } catch(_){}
+        if (guardado){ var bn = document.createElement('div');
+          bn.innerHTML = '🔄 Hay una versión nueva de la app <button style="margin-left:8px;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#5B1F2A;font-weight:700">Actualizar</button>';
+          bn.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:9999;background:#2f6b3a;color:#fff;padding:10px 12px;border-radius:12px;font-size:14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 20px #0004';
+          bn.querySelector('button').onclick = function(){ location.reload(); }; document.body.appendChild(bn); } }
       if (!guardado) arrancarJs(ses, js);
     }).withFailureHandler(function(e){ if (guardado) return; try { localStorage.removeItem('mutan_ses'); } catch(_){} pedir(msg(e)); }).api(ses.token, 'getAppJs', []);
   }
