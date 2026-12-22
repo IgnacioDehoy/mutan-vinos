@@ -440,6 +440,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .colaCab button,.colaF button{font-size:12px;padding:6px 10px;background:#fff;border:1px solid #e8cf9a;color:#7a4a00;border-radius:9px}
   .colaF{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f3e4c4;font-size:13.5px} .colaF>div{flex:1;min-width:0}
   .colaF small{display:block;font-size:12px;color:#9a7a45} .colaF.err small{color:#8a1f1f} .colaReloj{color:#b7791f}
+  .ciHtml{font-size:14px;max-height:62vh;overflow:auto} .ciHtml h2{font-size:17px!important} .ciHtml a{display:none!important}
 </style>
 </head>
 <body>
@@ -629,6 +630,10 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
       <div class="ppBox"><h3>🏆 Más vendidos <span style="text-transform:none;letter-spacing:0">por importe</span></h3><div class="ppBars" id="ppTop"></div></div>
       <div class="ppBox"><h3>🍷 Ventas por tipo</h3><div class="ppBars" id="ppGTipo"></div><h3 style="margin-top:16px">📦 Stock por sección</h3><div class="ppBars" id="ppSec"></div></div>
     </div>
+    <div class="ppBox"><h2>🏁 Cierre del día</h2><div class="ppSub">Ventas, quién vendió, lo más vendido, copas abiertas que quedan y qué subir del almacén. Llega solo por correo cada mañana con el día anterior.</div>
+      <div class="ppFil" style="margin-top:10px"><button class="ppBtn" id="ciHoy">Ver el de hoy</button><button class="ppBtn sec" id="ciAyer">Ver el de ayer</button></div></div>
+    <div class="ppBox"><h2>🛡️ Copia de seguridad</h2><div class="ppSub" id="cpTxt">Cada semana se guarda una copia de todas las hojas en tu Drive (carpeta "Copias de seguridad"). Se guardan las 8 últimas.</div>
+      <div class="ppFil" style="margin-top:10px"><button class="ppBtn sec" id="cpYa">Hacer una copia ahora</button></div></div>
   </section>
   <section id="ppPed" hidden>
     <div class="ppBox">
@@ -682,6 +687,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     <div class="ppBox"><h2>💤 Vinos parados</h2><div class="ppSub" id="paSub"></div>
       <div class="ppFil" id="paDias" style="margin-top:8px"><button class="ppChip" data-d="15">+15 días</button><button class="ppChip on" data-d="30">+30 días</button><button class="ppChip" data-d="60">+60 días</button><button class="ppChip" data-d="90">+90 días</button></div>
       <div id="paL" style="margin-top:6px"></div></div>
+    <div class="ppBox"><h2>🍷 Añadas a vigilar</h2><div class="ppSub">Vinos con stock cuya añada ya pide venderse pronto: blancos, rosados y naranjas de más de 3 años, espumosos con añada de más de 6 y tintos de más de 8. Revísalos o ponlos de copa.</div><div id="anL" style="margin-top:6px"></div></div>
   </section>
   <section id="ppCopa" hidden>
     <div id="cdActual"></div>
@@ -697,11 +703,6 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
       <div class="ppSub" style="margin-top:8px">Cada venta cuenta para quien la registra con su código.</div></div>
     <div class="eqKpis" id="eqKpis"></div>
     <div class="ppBox"><h2>🏆 Ranking de ventas de vino</h2><div class="ppSub">Toca una persona para ver el detalle</div><div id="eqRank" style="margin-top:6px"></div></div>
-    <div class="ppBox"><h2>🧑‍🍳 ¿Compensa un camarero-sumiller extra?</h2><div class="ppSub">Cuánto vino extra tendría que vender para pagarse solo</div>
-      <div class="eqRow"><span>Coste empresa (€/hora)</span><input class="eqNum" id="eqCH" type="number" inputmode="decimal" value="16"></div>
-      <div class="eqRow"><span>Horas por semana</span><input class="eqNum" id="eqHS" type="number" inputmode="decimal" value="20"></div>
-      <div class="eqRow"><span>Margen medio del vino (%)</span><input class="eqNum" id="eqMg" type="number" inputmode="decimal" value="65"></div>
-      <div class="eqRes" id="eqRes"></div></div>
   </section>
 </main>
 <div id="ppModal"><div id="ppHoja"></div></div>
