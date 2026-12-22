@@ -344,12 +344,35 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .tkTh{position:relative;flex:none} .tkTh img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block} .tkTh button{position:absolute;top:-4px;right:-4px;width:20px;height:20px;padding:0;border-radius:50%;font-size:11px;background:#fff;color:var(--txt);border:1px solid var(--line)}
   .tkBtns{display:flex;gap:8px} .tkBtns button{flex:1}
   @keyframes resalta{0%,60%{box-shadow:0 0 0 3px #d9a400;background:#fff6d6}100%{box-shadow:none}} .resalta{animation:resalta 2.6s ease-out}
-  .sumTxt{flex:1;min-width:0;height:84px;resize:none;font:inherit;font-size:16px;line-height:1.35;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
-  .sumSugBar{display:flex;gap:6px;overflow-x:auto;height:46px;align-items:center;margin-top:8px;scrollbar-width:none}
-  .sumSugBar::-webkit-scrollbar{display:none}
-  .sumSugBar button{flex:none;max-width:240px;text-align:left;padding:6px 10px;font-size:12.5px;line-height:1.2;background:#f3ecf8;color:var(--txt);border:1px solid #e2d3ee;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sumSugBar button small{display:block;color:var(--mut);font-size:11px}
-  .sumSugHint{font-size:12px;color:var(--mut)}
+  .sumFila{align-items:flex-end;gap:8px}
+  .sumFila .btn-foto{width:44px;height:44px;padding:0;border-radius:50%;flex:none}
+  .sumFila .btn-ok{width:44px;height:44px;padding:0;border-radius:50%;flex:none}
+  .sumCaja{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;background:#f6f2ee;border:1px solid var(--line);border-radius:22px;padding:9px 8px 9px 14px}
+  .sumTxt{flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.35;max-height:122px;overflow-y:auto;padding:0;height:22px}
+  .sumAmp{background:none;border:0;color:var(--mut);font-size:17px;padding:0 4px;line-height:22px}
+  .sumAmp.oye{color:#fff;background:#c0392b;border-radius:50%;width:30px;height:30px;line-height:30px;margin:-4px 0;animation:oye 1s ease-in-out infinite}
+  @keyframes oye{0%,100%{box-shadow:0 0 0 0 #c0392b66}50%{box-shadow:0 0 0 8px #c0392b00}}
+  .sumOye{font-size:12px;color:#c0392b;font-weight:600;margin:0 0 6px 6px}
+  .sumSugList{max-height:232px;overflow-y:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+  .sgRow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+  .sgRow:last-child{border-bottom:0} .sgRow:active{background:#f6efe9}
+  .sgRow .t{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.25}
+  .sgRow .t small{display:block;font-weight:400;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sgRow .st{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eaf4ec;color:#2f7a45}
+  .sgRow .st.no{background:#f6e6e6;color:#9b1c1c}
+  .sgRow .fi{flex:none;font-size:12px;padding:6px 9px;background:#f3ecf8;color:#5a2d7a;border:1px solid #e2d3ee;border-radius:9px}
+  .sumFullCab{display:none}
+  .sumComp.full{position:fixed !important;inset:0;z-index:60;margin:0 !important;border-radius:0;display:flex;flex-direction:column;padding-top:max(12px,env(safe-area-inset-top))}
+  .sumComp.full .sumFullCab{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .sumComp.full .sumFullCab button{background:none;color:var(--vino);font-weight:600;padding:4px 0}
+  .sumComp.full .sumFullCab span{width:60px}
+  .sumComp.full .sumFila{flex:1;align-items:stretch;flex-wrap:wrap}
+  .sumComp.full .sumCaja{order:-1;flex:1 1 100%;border-radius:14px;align-items:stretch}
+  .sumComp.full .sumTxt{max-height:none;height:100% !important;font-size:17px}
+  .sumComp.full .sumAmp{display:none}
+  .sumComp.full .btn-ok{flex:1;border-radius:12px;font-weight:700}
+  .sumComp.full #sumEnviar::after{content:' Enviar'}
+  .sumComp.full #sumNuevo{display:none}
   .cuP{background:#faf6f3;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
   .rcFix .nuevoV{background:#f3ecf8;color:#6b3a8a;border-color:#e2d3ee} .rcFix .okV{background:#eaf4ec;color:#2f7a45;border-color:#cfe6d6}
   .rfL{margin:4px 0 10px 26px;padding:0;max-height:150px;overflow:auto;font-size:12px;text-align:left} .rfL li{margin:2px 0}
@@ -630,15 +653,16 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     </div>
   </div>
   <div class="chat" id="chat"></div>
-  <div class="box" style="position:sticky;bottom:0;margin-top:12px;margin-bottom:0;box-shadow:0 -4px 14px #0001">
+  <div class="box sumComp" id="sumComp" style="position:sticky;bottom:0;margin-top:12px;margin-bottom:0;box-shadow:0 -4px 14px #0001">
+    <div class="sumFullCab"><button id="sumCerrarFull" type="button">✕ Cerrar</button><b>Pregunta al sumiller</b><span></span></div>
     <div id="sumFotoPrev" style="margin-bottom:8px" hidden></div>
-    <div class="row" style="align-items:flex-end">
-      <button class="btn-foto" id="sumFoto" aria-label="Foto de botella" style="padding:12px">📷</button>
-      <textarea id="sumQ" rows="3" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off" class="sumTxt"></textarea>
-      <button class="btn-ok" id="sumEnviar" style="flex:0 0 auto">➤</button>
+    <div id="sumSugBar" class="sumSugList" hidden></div>
+    <div class="row sumFila">
+      <button class="btn-foto" id="sumFoto" aria-label="Foto de botella">📷</button>
+      <div class="sumCaja"><textarea id="sumQ" rows="1" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off" class="sumTxt"></textarea><button type="button" id="sumMic" class="sumAmp" aria-label="Hablar">🎤</button><button type="button" id="sumAmpliar" class="sumAmp" aria-label="Pantalla completa">⤢</button></div>
+      <button class="btn-ok" id="sumEnviar">➤</button>
       <input id="sumFile" type="file" accept="image/*" capture="environment" hidden>
     </div>
-    <div id="sumSugBar" class="sumSugBar"><span class="sumSugHint">Escribe 3 letras de un vino y aparecerá aquí</span></div>
     <button id="sumNuevo" style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0;font-weight:500">Nueva conversación</button>
   </div>
 </main>
