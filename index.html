@@ -469,6 +469,11 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .muSw{flex:none;width:44px;height:26px;border-radius:13px;background:#d9d1cc;position:relative;transition:background .2s}
   .muSw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
   .muAv.on .muSw{background:#2f7a45} .muAv.on .muSw::after{left:21px}
+  #sumFotoMenu{position:fixed;z-index:70;background:#fff;border:1px solid #eee4df;border-radius:14px;box-shadow:0 12px 32px #2a1f1c2e;padding:6px;min-width:240px;animation:pestEntra .15s ease-out}
+  #sumFotoMenu button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:10px;padding:10px;font-size:15px;font-weight:600;color:var(--txt);text-align:left}
+  #sumFotoMenu button:active{background:#f6efe9}
+  #sumFotoMenu .muIc{flex:none;width:34px;height:34px;border-radius:10px;background:#f4ece8;color:var(--vino);display:flex;align-items:center;justify-content:center}
+  #sumFotoMenu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -760,6 +765,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
       <div class="sumCaja"><textarea id="sumQ" rows="1" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off" class="sumTxt"></textarea><button type="button" id="sumMic" class="sumMic" aria-label="Hablar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg></button><button type="button" id="sumAmpliar" class="sumAmp" aria-label="Pantalla completa">⤢</button></div>
       <button class="btn-ok" id="sumEnviar">➤</button>
       <input id="sumFile" type="file" accept="image/*" capture="environment" hidden>
+      <input id="sumFileArch" type="file" accept="image/*,.heic,.heif" hidden>
     </div>
     <div class="sumSugWrap"><div id="sumSugBar" class="sumSugList"></div><div class="sumRail" id="sumRail"><div class="sumThumb" id="sumThumb"></div></div></div>
     <button id="sumNuevo" style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0;font-weight:500">Nueva conversación</button>
