@@ -454,6 +454,15 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   #sumNav button[hidden]{display:none}
   #sumNav button:active{transform:scale(.92)}
   #sumNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  /* Menú de usuario */
+  #menuUsu{position:fixed;z-index:60;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0003;padding:10px;min-width:240px;animation:pestEntra .18s ease-out}
+  #menuUsu .muNom{font-size:12px;color:var(--mut);font-weight:600;padding:2px 6px 8px}
+  #menuUsu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:#f6efe9;color:var(--txt);border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:6px;text-align:left}
+  #menuUsu button small{display:block;font-weight:400;font-size:12px;color:var(--mut)} #menuUsu button[disabled]{opacity:.6}
+  #menuUsu .muSalir{background:#fbeaea;color:#8a1f1f}
+  .muSw{flex:none;width:40px;height:24px;border-radius:12px;background:#d8cfca;position:relative;transition:background .2s}
+  .muSw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+  .muAv.on .muSw{background:#2f7a45} .muAv.on .muSw::after{left:19px}
 </style>
 </head>
 <body>
