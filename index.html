@@ -344,6 +344,12 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .tkTh{position:relative;flex:none} .tkTh img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block} .tkTh button{position:absolute;top:-4px;right:-4px;width:20px;height:20px;padding:0;border-radius:50%;font-size:11px;background:#fff;color:var(--txt);border:1px solid var(--line)}
   .tkBtns{display:flex;gap:8px} .tkBtns button{flex:1}
   @keyframes resalta{0%,60%{box-shadow:0 0 0 3px #d9a400;background:#fff6d6}100%{box-shadow:none}} .resalta{animation:resalta 2.6s ease-out}
+  .sumTxt{flex:1;min-width:0;height:84px;resize:none;font:inherit;font-size:16px;line-height:1.35;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .sumSugBar{display:flex;gap:6px;overflow-x:auto;height:46px;align-items:center;margin-top:8px;scrollbar-width:none}
+  .sumSugBar::-webkit-scrollbar{display:none}
+  .sumSugBar button{flex:none;max-width:240px;text-align:left;padding:6px 10px;font-size:12.5px;line-height:1.2;background:#f3ecf8;color:var(--txt);border:1px solid #e2d3ee;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sumSugBar button small{display:block;color:var(--mut);font-size:11px}
+  .sumSugHint{font-size:12px;color:var(--mut)}
   .cuP{background:#faf6f3;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
   .rcFix .nuevoV{background:#f3ecf8;color:#6b3a8a;border-color:#e2d3ee} .rcFix .okV{background:#eaf4ec;color:#2f7a45;border-color:#cfe6d6}
   .rfL{margin:4px 0 10px 26px;padding:0;max-height:150px;overflow:auto;font-size:12px;text-align:left} .rfL li{margin:2px 0}
@@ -626,12 +632,13 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   <div class="chat" id="chat"></div>
   <div class="box" style="position:sticky;bottom:0;margin-top:12px;margin-bottom:0;box-shadow:0 -4px 14px #0001">
     <div id="sumFotoPrev" style="margin-bottom:8px" hidden></div>
-    <div class="row">
+    <div class="row" style="align-items:flex-end">
       <button class="btn-foto" id="sumFoto" aria-label="Foto de botella" style="padding:12px">📷</button>
-      <input id="sumQ" type="text" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off">
+      <textarea id="sumQ" rows="3" placeholder="¿Tenemos…? ¿Qué es…? ¿Con qué va…?" autocomplete="off" class="sumTxt"></textarea>
       <button class="btn-ok" id="sumEnviar" style="flex:0 0 auto">➤</button>
       <input id="sumFile" type="file" accept="image/*" capture="environment" hidden>
     </div>
+    <div id="sumSugBar" class="sumSugBar"><span class="sumSugHint">Escribe 3 letras de un vino y aparecerá aquí</span></div>
     <button id="sumNuevo" style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0;font-weight:500">Nueva conversación</button>
   </div>
 </main>
