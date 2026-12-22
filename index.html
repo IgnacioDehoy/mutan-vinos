@@ -27,9 +27,15 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     return o;
   }
   window.google = { script: { run: runner(null, null) } };
+  // Avisos push (OneSignal): la app se suscribe al pulsar "Activar" en la campana
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal){
+    try { await OneSignal.init({ appId: '1d2c8665-2b7a-4598-9a55-7e3d2f95c210', serviceWorkerPath: 'mutan-vinos/sw.js', serviceWorkerParam: { scope: '/mutan-vinos/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true }); window.MUTAN_PUSH = OneSignal; } catch (e) { console.log('Push: ' + e); }
+  });
   if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -462,7 +468,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
 <div id="notiBox" hidden style="position:fixed;inset:0;background:#0006;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:70px 12px 12px">
   <div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0004">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">🔔 Avisos importantes</b><button id="notiCerrar" style="background:#efe6e2;color:var(--txt);padding:6px 12px;font-size:13px">Cerrar</button></div>
-    <div id="notiIcono" hidden style="display:none;gap:10px;align-items:center;background:#f6efe9;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13.5px"><span style="flex:1">Ver el número de avisos en el icono de la app, en la pantalla de inicio.</span><button id="notiIconoSi" style="flex:none;font-size:13px;padding:8px 12px">Activar</button></div>
+    <div id="notiIcono" hidden style="display:none;gap:10px;align-items:center;background:#f6efe9;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13.5px"><span style="flex:1">Activa los avisos: el número en el icono de la app y avisos en la pantalla del móvil (por ejemplo, a las 8:00, qué vinos subir a Mutan).</span><button id="notiIconoSi" style="flex:none;font-size:13px;padding:8px 12px">Activar</button></div>
     <div id="notiL"></div>
   </div>
 </div>
