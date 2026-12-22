@@ -415,6 +415,31 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   @keyframes barraSale{from{transform:none;opacity:1}to{transform:translateY(-120px);opacity:0}}
   body.sumEntra header{box-shadow:0 6px 18px #0002}
   @keyframes sumFlecha{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+  /* Pedido preparado y Actividad */
+  #vPanel .ppAutoBox{border:1px solid #e6d3c8;background:linear-gradient(180deg,#fffaf6,#fff)}
+  #vPanel .ppAutoL{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  #vPanel .ppAutoP{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--txt);text-align:left}
+  #vPanel .ppAutoP span{font-size:12px;color:var(--mut);font-weight:500} #vPanel .ppAutoP.sin{border-style:dashed}
+  .actDia{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 4px}
+  .actFila{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.35}
+  .actFila.rojo .actTx b{color:#8a1f1f} .actIc{flex:none;width:26px;height:26px;border-radius:8px;background:#f6efe9;display:flex;align-items:center;justify-content:center;color:var(--vino)}
+  .actTx{flex:1;min-width:0} .actTx small{display:block;color:var(--mut);font-size:12px;margin-top:1px}
+  .actOff{font-size:11px;background:#fff4e0;color:#9a5b00;border-radius:6px;padding:1px 6px;margin-left:4px}
+  /* Sumiller con iniciativa */
+  .recoBox{padding:10px 14px;border:1px solid #ecdcc9;background:linear-gradient(180deg,#fffaf3,#fff)}
+  .recoCab{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--vino);letter-spacing:.3px;text-transform:uppercase}
+  .recoCab .ico{vertical-align:-.25em} .recoFle{transition:transform .2s} .recoBox.cerrado .recoFle{transform:rotate(-90deg)} .recoBox.cerrado #recoL{display:none}
+  .recoF{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)} .recoF:first-child{border-top:0;margin-top:6px}
+  .recoF .rIc{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#f6efe9;color:var(--vino)}
+  .recoF .rIc.copa{background:#f3ecf8;color:#5a2d7a} .recoF .rIc.abierta{background:#eaf4ec;color:#2f7a45}
+  .recoF .rTx{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.25} .recoF .rTx small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  .recoF .fi{flex:none;font-size:12px;padding:6px 9px;background:#f3ecf8;color:#5a2d7a;border:1px solid #e2d3ee;border-radius:9px}
+  /* Ventas sin cobertura */
+  #colaVentas{border:1px solid #f0d9a8;background:#fffaf0;border-radius:12px;padding:8px 12px;margin-bottom:10px}
+  .colaCab{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#7a4a00} .colaCab b{flex:1}
+  .colaCab button,.colaF button{font-size:12px;padding:6px 10px;background:#fff;border:1px solid #e8cf9a;color:#7a4a00;border-radius:9px}
+  .colaF{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f3e4c4;font-size:13.5px} .colaF>div{flex:1;min-width:0}
+  .colaF small{display:block;font-size:12px;color:#9a7a45} .colaF.err small{color:#8a1f1f} .colaReloj{color:#b7791f}
 </style>
 </head>
 <body>
@@ -583,6 +608,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     <button data-t="ped">🛒 Pedidos <span class="ppBadge" id="ppBadge" hidden></span></button>
     <button data-t="prov">📇 Proveedores</button>
     <button data-t="hist">🕓 Historial</button>
+    <button data-t="act">📝 Actividad</button>
     <button data-t="eq">👥 Equipo</button>
     <button data-t="mar">💶 Márgenes</button>
     <button data-t="cua">🔎 Cuadre</button>
@@ -611,7 +637,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
         <button class="ppBtn" id="ppNuevoPed">➕ Nuevo pedido</button>
       </div>
       <div class="ppFil" style="margin-top:10px">
-        <span style="font-size:13px">Avisar con</span><input type="number" id="ppUmbral" value="5" min="0" style="width:64px"><span style="font-size:13px">botellas o menos</span>
+        <span style="font-size:13px">Avisar con</span><input type="number" id="ppUmbral" value="5" min="0" style="width:64px"><span style="font-size:13px">botellas o menos, o si se acaban en</span><input type="number" id="ppDias" value="7" min="0" style="width:56px"><span style="font-size:13px">días</span>
         <span style="font-size:13px">· cubrir</span><select id="ppSem" style="width:auto"><option value="1">1 semana</option><option value="2">2 semanas</option><option value="3">3 semanas</option><option value="4">4 semanas</option></select>
         <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0;color:var(--txt);font-weight:400"><input type="checkbox" id="ppSolo" style="width:18px;height:18px;accent-color:var(--vino)"> Solo los que se venden</label>
         <input type="search" id="ppBus" placeholder="Buscar vino…" style="flex:1 1 160px">
@@ -621,6 +647,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
         Entrega <input type="text" id="ppEntrega" value="Lunes a viernes, de 10 a 13 h" style="flex:1 1 160px">
       </div>
     </div>
+    <div id="ppAuto"></div>
     <div id="ppPedidos"></div>
   </section>
   <section id="ppProv" hidden>
@@ -634,6 +661,11 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   </section>
   <section id="ppHist" hidden>
     <div class="ppBox"><h2>🕓 Pedidos enviados</h2><div class="ppSub">Quién lo envió, cuándo, a quién y qué se pidió</div><div id="ppHistL" style="margin-top:8px"></div></div>
+  </section>
+  <section id="ppAct" hidden>
+    <div class="ppBox"><h2>📝 Actividad</h2><div class="ppSub">Todo lo que se hace en la app: quién, cuándo y qué. Sirve para ver qué ha pasado si algo no cuadra.</div>
+      <div class="ppFil" style="margin-top:10px"><select id="actPer" style="width:auto"><option value="">Todo el equipo</option></select><select id="actTipo" style="width:auto"><option value="">Todo</option><option value="Venta">Ventas</option><option value="borrad">Borrados</option><option value="Entrada">Entradas</option><option value="Traspaso">Traspasos</option><option value="Recuento">Recuentos</option><option value="Merma">Mermas</option><option value="Pedido">Pedidos</option><option value="Entró">Entradas a la app</option></select><input type="search" id="actBus" placeholder="Buscar vino…" style="flex:1 1 140px"></div>
+      <div id="actL" style="margin-top:8px"><div class="vac">Cargando…</div></div></div>
   </section>
   <section id="ppMar" hidden>
     <div class="eqKpis" id="mgKpis"></div>
@@ -675,6 +707,10 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
 <div id="ppModal"><div id="ppHoja"></div></div>
 
 <main id="vSum" hidden>
+  <div class="box recoBox" id="recoBox" hidden>
+    <button type="button" class="recoCab" id="recoCab"><span><span class="recoChispa">💡</span> Hoy conviene ofrecer</span><span class="recoFle">▾</span></button>
+    <div id="recoL"></div>
+  </div>
   <div class="box">
     <label>Pregunta al sumiller</label>
     <div class="sug" id="sug">
