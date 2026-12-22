@@ -27,9 +27,15 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     return o;
   }
   window.google = { script: { run: runner(null, null) } };
+  // Avisos push (OneSignal): la app se suscribe al pulsar "Activar" en la campana
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal){
+    try { await OneSignal.init({ appId: '1d2c8665-2b7a-4598-9a55-7e3d2f95c210', serviceWorkerPath: 'mutan-vinos/sw.js', serviceWorkerParam: { scope: '/mutan-vinos/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true }); window.MUTAN_PUSH = OneSignal; } catch (e) { console.log('Push: ' + e); }
+  });
   if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
