@@ -31,7 +31,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
 })();
 </script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root{--vino:#5B1F2A;--vino2:#7d2c3b;--bg:#f6f2ee;--card:#fff;--txt:#231a1b;--mut:#7a6d6e;--ok:#2f6b3a;--warn:#a35b00;--line:#e6dcd6}
   *{box-sizing:border-box}
@@ -42,7 +42,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .pinP{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
   .pinP.on{background:#fff}
   body.sala .solo-admin{display:none !important}
-  header{background:var(--vino);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+  header{background:var(--vino);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
   header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
   header select{background:var(--vino2);color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 8px;font-size:14px}
   main{max-width:640px;margin:0 auto;padding:14px}
@@ -98,7 +98,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:20;max-width:90%;text-align:center}
   #toast.err{background:#8a1f1f}
   .cargando{opacity:.55;pointer-events:none}
-  .nav{display:flex;background:var(--vino);padding:0 10px;gap:4px;position:sticky;top:54px;z-index:4}
+  .nav{display:flex;background:var(--vino);padding:0 10px;gap:4px;position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:4}
   .nav button{flex:1;background:none;color:#ffffffaa;border-radius:0;border-bottom:3px solid transparent;padding:10px 6px;font-size:15px}
   .nav button.on{color:#fff;border-bottom-color:#fff}
   .stk{display:flex;gap:6px;font-size:12px;white-space:nowrap}
@@ -401,6 +401,12 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .gRow.ok{background:#f1f8f3} .gRow.ok .n::after{content:' ✓';color:#2f7a45}
   .ico{width:1.2em;height:1.2em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block}
   .nav .ico{width:20px;height:20px;display:block;margin:0 auto 2px}
+  /* Sumiller: se oculta la barra de arriba para ganar espacio; una pestaña fina la vuelve a mostrar */
+  #sumMostrar{display:none}
+  body.sumOculta header,body.sumOculta .nav{display:none}
+  body.sumOculta #sumMostrar{display:flex;position:sticky;top:0;z-index:6;width:100%;align-items:center;justify-content:center;gap:6px;border:0;border-radius:0 0 14px 14px;background:var(--vino);color:#fff;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.2px;padding:calc(5px + env(safe-area-inset-top)) 0 6px;box-shadow:0 2px 8px #0002;touch-action:none}
+  #sumMostrar .ico{width:16px;height:16px;opacity:.9;animation:sumFlecha 1.6s ease-in-out 2}
+  @keyframes sumFlecha{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 </style>
 </head>
 <body>
