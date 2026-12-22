@@ -361,7 +361,8 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   .sgRow .st{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eaf4ec;color:#2f7a45}
   .sgRow .st.no{background:#f6e6e6;color:#9b1c1c}
   .sgRow .fi{flex:none;font-size:12px;padding:6px 9px;background:#f3ecf8;color:#5a2d7a;border:1px solid #e2d3ee;border-radius:9px}
-  .sumComp.escribe .sumSugList{display:block}
+  .sumComp.escribe .sumSugList,.sumSugList:has(.sgRow),.sumSugList:has(button){display:block}
+  .sumSugList[hidden]{display:none !important}
   .sumSugVacio{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 20px;font-size:12.5px;color:var(--mut)}
   .sumFullCab{display:none}
   .sumComp.full{position:fixed !important;inset:0;z-index:60;margin:0 !important;border-radius:0;display:flex;flex-direction:column;padding-top:max(12px,env(safe-area-inset-top))}
