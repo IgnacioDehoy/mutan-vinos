@@ -714,6 +714,7 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   </section>
 </main>
 <div id="ppModal"><div id="ppHoja"></div></div>
+<div hidden aria-hidden="true"><input id="eqCH"><input id="eqHS"><input id="eqMg"><div id="eqRes"></div></div>
 
 <main id="vSum" hidden>
   <div class="box recoBox" id="recoBox" hidden>
@@ -901,7 +902,11 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
   function arrancarJs(ses, js){
     if (window.__APP) return; window.__APP = true;
     try { localStorage.setItem('mutan_ses', JSON.stringify({ nombre: ses.nombre, rol: ses.rol, token: ses.token, t: Date.now() })); } catch(_){}
-    $('pinError').textContent = ''; (0, eval)(js);
+    $('pinError').textContent = '';
+    try { (0, eval)(js); }
+    catch (e) { // la versión guardada no encaja con la página: se borra y se carga la nueva
+      window.__ROTO = true; try { localStorage.removeItem('mutan_js'); } catch(_){}
+      $('login').style.display = 'flex'; $('pinError').textContent = 'Actualizando la app…'; console.log('App guardada rota: ' + e); }
   }
   // Si llega una versión nueva en los primeros segundos y aún no has tocado nada, se recarga sola
   ['touchstart', 'keydown', 'mousedown'].forEach(function(ev){ document.addEventListener(ev, function(){ window.__TOCADO = true; }, { once: true, capture: true }); });
@@ -911,12 +916,13 @@ window.MUTAN_API = 'https://script.google.com/macros/s/AKfycbzp4lxVc6v_-3KpmNTj0
     google.script.run.withSuccessHandler(function(js){
       if (js !== guardado){ try { localStorage.setItem('mutan_js', js); } catch(_){}
         var yaRec = false; try { yaRec = sessionStorage.getItem('mutan_recarga') === js.length + ''; } catch(_){}
-        if (guardado && !window.__TOCADO && !yaRec){ try { sessionStorage.setItem('mutan_recarga', js.length + ''); } catch(_){} location.reload(); return; }
+        if (guardado && (window.__ROTO || (!window.__TOCADO && !yaRec))){ try { sessionStorage.setItem('mutan_recarga', js.length + ''); } catch(_){} location.reload(); return; }
         if (guardado){ var bn = document.createElement('div');
           bn.innerHTML = '🔄 Hay una versión nueva de la app <button style="margin-left:8px;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#5B1F2A;font-weight:700">Actualizar</button>';
           bn.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:9999;background:#2f6b3a;color:#fff;padding:10px 12px;border-radius:12px;font-size:14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 20px #0004';
           bn.querySelector('button').onclick = function(){ location.reload(); }; document.body.appendChild(bn); } }
       if (!guardado) arrancarJs(ses, js);
+      else if (window.__ROTO && js === guardado){ try { localStorage.removeItem('mutan_js'); } catch(_){} $('pinError').textContent = 'No se pudo abrir la app. Ciérrala y vuelve a abrirla.'; }
     }).withFailureHandler(function(e){ if (guardado) return; try { localStorage.removeItem('mutan_ses'); } catch(_){} pedir(msg(e)); }).api(ses.token, 'getAppJs', []);
   }
   function entrar(){
